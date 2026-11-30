@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="SMX - Streaming Multiprocessor eXchange">
+  <title>SMX - Streaming Multiprocessor eXchange</title>
+  <rect width="1280" height="320" rx="24" fill="#06222e"/>
+  <g stroke="#0e3747" stroke-width="2">
+    <line x1="0" y1="80" x2="1280" y2="80"/><line x1="0" y1="160" x2="1280" y2="160"/><line x1="0" y1="240" x2="1280" y2="240"/>
+  </g>
+  <g transform="translate(56,32)">
+    <g fill="#7fb6c8">
+      <rect x="79" y="12" width="14" height="28" rx="4"/><rect x="121" y="12" width="14" height="28" rx="4"/><rect x="163" y="12" width="14" height="28" rx="4"/>
+      <rect x="79" y="216" width="14" height="28" rx="4"/><rect x="121" y="216" width="14" height="28" rx="4"/><rect x="163" y="216" width="14" height="28" rx="4"/>
+      <rect x="12" y="79" width="28" height="14" rx="4"/><rect x="12" y="121" width="28" height="14" rx="4"/><rect x="12" y="163" width="28" height="14" rx="4"/>
+      <rect x="216" y="79" width="28" height="14" rx="4"/><rect x="216" y="121" width="28" height="14" rx="4"/><rect x="216" y="163" width="28" height="14" rx="4"/>
+    </g>
+    <rect x="36" y="36" width="184" height="184" rx="34" fill="#0b3040"/>
+    <rect x="44" y="44" width="168" height="168" rx="28" fill="none" stroke="#1d4656" stroke-width="2"/>
+    <line x1="84" y1="84" x2="172" y2="172" stroke="#dff1f7" stroke-width="26" stroke-linecap="round"/>
+    <line x1="84" y1="172" x2="162" y2="94" stroke="#0b3040" stroke-width="48" stroke-linecap="butt"/>
+    <line x1="84" y1="172" x2="160" y2="96" stroke="#ff2e7e" stroke-width="26" stroke-linecap="round"/>
+    <polygon points="194,62 186,108 148,70" fill="#ff2e7e" stroke="#ff2e7e" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+  <g font-family="'Space Grotesk','Segoe UI',Inter,Helvetica,Arial,sans-serif">
+    <text x="360" y="168" font-size="132" font-weight="700" fill="#dff1f7" letter-spacing="-4">SMX</text>
+    <text x="366" y="220" font-size="34" font-weight="600" fill="#ff2e7e">Streaming Multiprocessor eXchange</text>
+    <text x="366" y="262" font-size="24" fill="#9fbfcb">GPU jobs from any machine, over a protocol written end to end.</text>
+  </g>
+</svg>

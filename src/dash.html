@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMX dash</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#191919;--mut:#666;--line:#e2e2e2;--good:#0aac23;--crit:#dc3c3d;--warn:#b07a00;--s1:#257de0}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--fg:#efefef;--mut:#9c9c9c;--line:#333;--s1:#338ced;--warn:#fbb315}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px}
+h1{font-size:20px;margin:0}.mut{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.c{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.c h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.ok{color:var(--good)}.bad{color:var(--crit)}
+svg{width:100%;height:44px;display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:12px}
+code{font-size:12px}
+</style></head><body><main>
+<h1>SMX · <span id="host">…</span></h1><div class="mut" id="sub">connecting…</div>
+<div class="grid" id="links"></div>
+<div class="grid" id="gpu"></div>
+<h3 class="mut">Active jobs</h3><table><thead><tr><th>Job</th><th>State</th><th>Command</th><th>From</th><th>For</th></tr></thead><tbody id="act"></tbody></table>
+<h3 class="mut" style="margin-top:20px">Recent jobs</h3><table><thead><tr><th>Job</th><th>Result</th><th>Command</th><th>Time</th><th>Peak VRAM</th><th>Finished</th></tr></thead><tbody id="rec"></tbody></table>
+</main><script>
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dur=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m ${s%60}s`:`${s}s`};
+const H={util:[],mem:[],temp:[]};
+function spark(v,max){if(v.length<2)return"";const W=200,Ht=40,p=v.map((x,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(Ht-2-x/max*(Ht-4)).toFixed(1)}`).join(" ");
+ return `<svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none"><polyline fill="none" stroke="var(--s1)" stroke-width="2" vector-effect="non-scaling-stroke" points="${p}"/></svg>`}
+async function tick(){let s;try{s=await (await fetch("/api/status")).json()}catch(e){$("sub").textContent="smx dash stopped";return}
+ $("host").textContent=s.host;const d=s.daemon;
+ $("links").innerHTML=["udp","tcp"].map(k=>{const l=s.links[k];return `<div class="c"><h3>${k==="udp"?"UDP · SXT":"TCP"}</h3><div class="v ${l.up?"ok":"bad"}">${l.up?"● up":"✕ down"}</div><div class="mut">${l.up?`round trip ${l.rtt_ms.toFixed(0)} ms`:esc(l.error||"connecting…")}</div></div>`}).join("");
+ const fresh=d&&s.now-d.at<10000;
+ $("sub").textContent=d?`${s.addr} · smxd ${d.version} · up ${dur(d.uptime_s)} · ${d.gpus.join(", ")}${fresh?"":" · (stale)"}`:`${s.addr} · daemon not reachable yet`;
+ if(d&&d.gpu&&fresh){const g=d.gpu;for(const[k,v]of[["util",g.util],["mem",g.mem_used_mb],["temp",g.temp_c]]){H[k].push(v);if(H[k].length>90)H[k].shift()}
+  $("gpu").innerHTML=`<div class="c"><h3>GPU utilization</h3><div class="v">${g.util}%</div>${spark(H.util,100)}</div><div class="c"><h3>VRAM</h3><div class="v">${(g.mem_used_mb/1024).toFixed(1)} / ${(g.mem_total_mb/1024).toFixed(1)} GB</div>${spark(H.mem,g.mem_total_mb)}</div><div class="c"><h3>Temperature</h3><div class="v">${g.temp_c} °C</div>${spark(H.temp,100)}</div><div class="c"><h3>Blob cache</h3><div class="v">${(d.store_bytes/2**30).toFixed(2)} GB</div><div class="mut">${d.store_blobs} files · ${d.jobs_done} jobs since start</div></div>`}
+ const now=s.now/1000;
+ $("act").innerHTML=d&&d.active.length?d.active.map(j=>`<tr><td><code>${esc(j.id)}</code></td><td>${esc(j.state)}</td><td><code>${esc(j.cmd)}</code></td><td>${esc(j.client)} · ${esc(j.via)}</td><td>${dur(now-j.since)}</td></tr>`).join(""):`<tr><td colspan="5" class="mut">idle</td></tr>`;
+ $("rec").innerHTML=d&&d.recent.length?d.recent.map(j=>`<tr><td><code>${esc(j.id)}</code></td><td class="${j.code===0?"ok":"bad"}">${j.cancelled?"✕ cancelled":j.code===0?"✓ exit 0":j.code==null?"✕ killed":"✕ exit "+j.code}</td><td><code>${esc(j.cmd)}</code></td><td>${j.seconds.toFixed(1)} s</td><td>${j.peak_mem_mb?(j.peak_mem_mb/1024).toFixed(1)+" GB":"—"}</td><td>${dur(now-j.finished)} ago</td></tr>`).join(""):`<tr><td colspan="6" class="mut">none since the daemon started</td></tr>`}
+tick();setInterval(tick,2000);
+</script></body></html>

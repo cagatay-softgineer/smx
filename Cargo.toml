@@ -1,0 +1,46 @@
+[package]
+name = "smx"
+version = "0.1.0"
+edition = "2021"
+description = "SMX — Streaming Multiprocessor eXchange: offload GPU jobs to a remote machine"
+license = "MIT"
+
+[lib]
+name = "smx"
+path = "src/lib.rs"
+
+[[bin]]
+name = "smx"
+path = "src/bin/smx.rs"
+
+[[bin]]
+name = "smxd"
+path = "src/bin/smxd.rs"
+
+# Every protocol layer (encoding, handshake, records, multiplexing, transfer,
+# scheduling) is our own code. Dependencies are limited to vetted crypto
+# primitives, the async runtime, and CLI/filesystem helpers.
+[dependencies]
+# crypto primitives (we never implement these ourselves)
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+chacha20poly1305 = "0.10"
+sha2 = "0.10"
+hmac = "0.12"
+blake3 = "1"
+getrandom = "0.2"
+# UDP socket buffer sizes (thin OS wrapper)
+socket2 = "0.5"
+# runtime + helpers
+tokio = { version = "1", features = ["full"] }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+dirs = "5"
+hex = "0.4"
+walkdir = "2"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[dev-dependencies]
+snow = "0.10.0"
